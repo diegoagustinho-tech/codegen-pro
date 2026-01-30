@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Web</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #00ff00;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .terminal-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            background: #2d2d2d;
+            padding: 10px 15px;
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .terminal-title {
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .control-btn.close { background: #ff5f56; }
+        .control-btn.minimize { background: #ffbd2e; }
+        .control-btn.maximize { background: #27c93f; }
+
+        .terminal-output {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #1e1e1e;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .terminal-output::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .terminal-output::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .terminal-output::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 5px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-prompt {
+            color: #569cd6;
+        }
+
+        .terminal-command {
+            color: #00ff00;
+        }
+
+        .terminal-error {
+            color: #f48771;
+        }
+
+        .terminal-success {
+            color: #4ec9b0;
+        }
+
+        .terminal-input-container {
+            background: #252525;
+            padding: 10px 15px;
+            border-top: 1px solid #444;
+            display: flex;
+            align-items: center;
+        }
+
+        .terminal-prompt-input {
+            color: #569cd6;
+            margin-right: 8px;
+        }
+
+        #terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .loading {
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="terminal-title">🖥️ Terminal PowerShell Web</div>
+            <div class="terminal-controls">
+                <div class="control-btn minimize"></div>
+                <div class="control-btn maximize"></div>
+                <div class="control-btn close" onclick="window.close()"></div>
+            </div>
+        </div>
+        
+        <div class="terminal-output" id="output">
+            <div class="terminal-line terminal-success">
+                Terminal Web v1.0 - Digite 'help' para ver comandos disponíveis
+            </div>
+            <div class="terminal-line">
+                Tipo: PowerShell simulado (JavaScript)
+            </div>
+            <div class="terminal-line" style="margin-top: 10px;">─────────────────────────────────────────────</div>
+        </div>
+
+        <div class="terminal-input-container">
+            <span class="terminal-prompt-input">PS C:\></span>
+            <input type="text" id="terminal-input" autofocus autocomplete="off">
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const input = document.getElementById('terminal-input');
+        let commandHistory = [];
+        let historyIndex = -1;
+        let currentPath = 'C:\\Users\\pedro\\Desktop';
+
+        // Comandos disponíveis
+        const commands = {
+            help: () => {
+                return `
+<span class="terminal-success">Comandos disponíveis:</span>
+  help              - Mostra esta ajuda
+  clear             - Limpa o terminal
+  echo [texto]      - Exibe texto
+  date              - Mostra data/hora atual
+  pwd               - Mostra diretório atual
+  cd [caminho]      - Muda diretório (simulado)
+  ls / dir          - Lista arquivos (simulado)
+  whoami            - Mostra usuário
+  hostname          - Mostra nome do computador
+  ipconfig          - Mostra configuração de rede (simulado)
+  ping [host]       - Testa conectividade (simulado)
+  calc [expressão]  - Calculadora (ex: calc 2+2)
+  color [cor]       - Muda cor do texto (green, blue, red, yellow, white)
+  history           - Mostra histórico de comandos
+  exit              - Fecha o terminal
+                `;
+            },
+            
+            clear: () => {
+                output.innerHTML = '';
+                return null;
+            },
+            
+            echo: (args) => args.join(' '),
+            
+            date: () => new Date().toLocaleString('pt-BR'),
+            
+            pwd: () => currentPath,
+            
+            cd: (args) => {
+                if (args.length === 0) return currentPath;
+                currentPath = args[0];
+                document.querySelector('.terminal-prompt-input').textContent = `PS ${currentPath}>`;
+                return `Diretório alterado para: ${currentPath}`;
+            },
+            
+            ls: () => `
+ Diretório: ${currentPath}
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        30/01/2026     16:40                Documents
+d-----        30/01/2026     16:40                Downloads
+d-----        30/01/2026     16:40                Pictures
+-a----        30/01/2026     16:40           1234 arquivo.txt
+-a----        30/01/2026     16:40           5678 exemplo.js
+            `,
+            
+            dir: function() { return this.ls(); },
+            
+            whoami: () => 'pedro\\usuario',
+            
+            hostname: () => 'DESKTOP-WEB',
+            
+            ipconfig: () => `
+Configuração de IP do Windows
+
+Adaptador Ethernet:
+   Endereço IPv4. . . . . . . . . . : 192.168.1.100
+   Máscara de Sub-rede . . . . . . . : 255.255.255.0
+   Gateway Padrão. . . . . . . . . . : 192.168.1.1
+            `,
+            
+            ping: (args) => {
+                const host = args[0] || 'localhost';
+                return `
+Disparando ${host} com 32 bytes de dados:
+Resposta de 192.168.1.1: bytes=32 tempo=1ms TTL=64
+Resposta de 192.168.1.1: bytes=32 tempo=1ms TTL=64
+Resposta de 192.168.1.1: bytes=32 tempo=1ms TTL=64
+Resposta de 192.168.1.1: bytes=32 tempo=1ms TTL=64
+
+Estatísticas do Ping para 192.168.1.1:
+    Pacotes: Enviados = 4, Recebidos = 4, Perdidos = 0 (0% de perda)
+                `;
+            },
+            
+            calc: (args) => {
+                try {
+                    const expression = args.join(' ');
+                    const result = eval(expression);
+                    return `${expression} = ${result}`;
+                } catch (e) {
+                    return `<span class="terminal-error">Erro na expressão</span>`;
+                }
+            },
+            
+            color: (args) => {
+                const colors = {
+                    green: '#00ff00',
+                    blue: '#569cd6',
+                    red: '#f48771',
+                    yellow: '#ffd700',
+                    white: '#ffffff'
+                };
+                const color = args[0]?.toLowerCase();
+                if (colors[color]) {
+                    output.style.color = colors[color];
+                    return `Cor alterada para: ${color}`;
+                }
+                return `<span class="terminal-error">Cor inválida. Use: green, blue, red, yellow, white</span>`;
+            },
+            
+            history: () => {
+                return commandHistory.map((cmd, i) => `${i + 1}  ${cmd}`).join('\n');
+            },
+            
+            exit: () => {
+                window.close();
+                return 'Fechando terminal...';
+            }
+        };
+
+        // Processar comando
+        function executeCommand(cmd) {
+            cmd = cmd.trim();
+            if (!cmd) return;
+
+            // Adicionar ao histórico
+            commandHistory.push(cmd);
+            historyIndex = commandHistory.length;
+
+            // Mostrar comando digitado
+            addOutput(`<span class="terminal-prompt">PS ${currentPath}></span> <span class="terminal-command">${cmd}</span>`);
+
+            // Parsear comando e argumentos
+            const parts = cmd.split(' ');
+            const command = parts[0].toLowerCase();
+            const args = parts.slice(1);
+
+            // Executar comando
+            if (commands[command]) {
+                const result = commands[command](args);
+                if (result !== null) {
+                    addOutput(result);
+                }
+            } else {
+                addOutput(`<span class="terminal-error">'${command}' não é reconhecido como um comando.</span>`);
+            }
+
+            // Limpar input
+            input.value = '';
+            
+            // Scroll para o final
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Adicionar saída
+        function addOutput(text) {
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            line.innerHTML = text;
+            output.appendChild(line);
+        }
+
+        // Event listeners
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                executeCommand(input.value);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    input.value = '';
+                }
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                // Auto-completar (básico)
+                const partial = input.value.toLowerCase();
+                const matches = Object.keys(commands).filter(cmd => cmd.startsWith(partial));
+                if (matches.length === 1) {
+                    input.value = matches[0];
+                }
+            }
+        });
+
+        // Manter foco no input
+        document.addEventListener('click', () => input.focus());
+        
+        // Ctrl+L para limpar
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                commands.clear();
+            }
+        });
+    </script>
+</body>
+</html>

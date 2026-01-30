@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeGen Pro - Gerador Inteligente de Código com IA</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- Highlight.js para Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landingPage" class="landing-page">
+        <div class="landing-content">
+            <div class="landing-hero">
+                <div class="logo-large">
+                    <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#58a6ff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#3fb950;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="100" height="100" rx="20" fill="url(#logoGradient)"/>
+                        <text x="50" y="65" font-size="50" font-weight="bold" text-anchor="middle" fill="white" font-family="monospace">&lt;/&gt;</text>
+                    </svg>
+                </div>
+                <h1>CodeGen Pro</h1>
+                <p class="landing-subtitle">Gere código profissional em segundos com IA avançada</p>
+                <button class="btn-primary-large" onclick="iniciarApp()">
+                    <i class="fas fa-rocket"></i> Começar Agora
+                </button>
+                <div class="landing-features">
+                    <div class="feature-item">
+                        <i class="fas fa-flash"></i>
+                        <span>Respostas Instantâneas</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-code"></i>
+                        <span>8+ Linguagens</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-star"></i>
+                        <span>Código Profissional</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="app-hidden">
+        <div class="container">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="logo-small">
+                        <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
+                            <defs>
+                                <linearGradient id="logoGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#58a6ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#3fb950;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="100" height="100" rx="20" fill="url(#logoGradient2)"/>
+                            <text x="50" y="65" font-size="50" font-weight="bold" text-anchor="middle" fill="white" font-family="monospace">&lt;/&gt;</text>
+                        </svg>
+                    </div>
+                    <div class="header-text">
+                        <h1><i class="fas fa-code"></i> CodeGen Pro</h1>
+                        <p>Gerador Inteligente de Código com IA</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="statsBtn" class="btn-icon" title="Estatísticas"><i class="fas fa-chart-bar"></i></button>
+                    <button id="favoritesBtn" class="btn-icon" title="Favoritos"><i class="fas fa-heart"></i></button>
+                    <button id="settingsBtn" class="btn-icon" title="Configurações"><i class="fas fa-cog"></i></button>
+                    <button id="themeToggle" class="btn-icon" title="Alternar tema"><i class="fas fa-moon"></i></button>
+                </div>
+            </header>
+
+            <!-- Modal de Estatísticas -->
+            <div id="statsModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-chart-bar"></i> Estatísticas</h2>
+                        <button class="close-modal" onclick="document.getElementById('statsModal').classList.remove('show')">&times;</button>
+                    </div>
+                    <div class="modal-body stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="statCodesGenerated">0</div>
+                            <div class="stat-label">Códigos Gerados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statTimeAverage">0s</div>
+                            <div class="stat-label">Tempo Médio</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statFavorites">0</div>
+                            <div class="stat-label">Favoritos Salvos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statLanguages">0</div>
+                            <div class="stat-label">Linguagens Usadas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal de Favoritos -->
+            <div id="favoritesModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-heart"></i> Favoritos</h2>
+                        <button class="close-modal" onclick="document.getElementById('favoritesModal').classList.remove('show')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="favoritesList" class="favorites-list"></div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Modal de Configurações -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-cog"></i> Configurações</h2>
+                    <button id="closeModalBtn" class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="aiProvider">Provedor de IA:</label>
+                        <select id="aiProvider">
+                            <option value="groq">Groq (GRATUITO - Recomendado)</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="huggingface">HuggingFace</option>
+                            <option value="lmstudio">LM Studio (Local)</option>
+                            <option value="ollama">Ollama (Local)</option>
+                            <option value="offline">Modo Offline (Templates)</option>
+                        </select>
+                        <small id="providerInfo">Groq oferece API gratuita e rápida!</small>
+                    </div>
+                    <div class="form-group" id="apiKeyGroup">
+                        <label for="apiKey">Chave API:</label>
+                        <input type="password" id="apiKey" placeholder="Cole sua chave API aqui...">
+                        <small id="apiKeyHelp">
+                            Obtenha grátis em: 
+                            <a href="https://console.groq.com" target="_blank" id="apiLink">console.groq.com</a>
+                        </small>
+                    </div>
+                    <div class="form-group" id="modelGroup">
+                        <label for="model">Modelo IA:</label>
+                        <select id="model">
+                            <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Recomendado)</option>
+                            <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                            <option value="gemma2-9b-it">Gemma 2 9B</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="modelInputGroup" style="display: none;">
+                        <label for="modelInput">Modelo (LM Studio/Ollama):</label>
+                        <input type="text" id="modelInput" placeholder="Ex: llama-3.1-8b-instruct ou Hudson/llama3.1-uncensored:8b">
+                        <small>Use o nome exato do modelo carregado.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveSettingsBtn" class="btn-primary">Salvar</button>
+                    <button id="cancelSettingsBtn" class="btn-secondary">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Seção de Entrada -->
+            <section class="input-section">
+                <h2><i class="fas fa-pen-to-square"></i> Descreva seu Código</h2>
+                
+                <div class="form-group">
+                    <label for="description">O que você deseja fazer?</label>
+                    <textarea id="description" placeholder="Ex: Criar uma função que valida email e retorna true ou false..." rows="4"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="language">Linguagem:</label>
+                        <select id="language">
+                            <option value="">Selecionar linguagem...</option>
+                            <option value="natural">💬 Linguagem Natural (Resposta em texto)</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="csharp">C#</option>
+                            <option value="php">PHP</option>
+                            <option value="cpp">C++</option>
+                            <option value="sql">SQL</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">Tipo:</label>
+                        <select id="type">
+                            <option value="">Selecionar tipo...</option>
+                            <option value="function">Função</option>
+                            <option value="class">Classe</option>
+                            <option value="snippet">Snippet</option>
+                            <option value="template">Template</option>
+                            <option value="algorithm">Algoritmo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="complexity">Complexidade:</label>
+                    <select id="complexity">
+                        <option value="easy">Fácil</option>
+                        <option value="medium" selected>Médio</option>
+                        <option value="hard">Difícil</option>
+                    </select>
+                </div>
+
+                <!-- Exemplos Rápidos -->
+                <div class="examples">
+                    <h3>Exemplos Rápidos:</h3>
+                    <div class="example-buttons">
+                        <button class="example-btn" onclick="loadExample('validar email')">Validar Email</button>
+                        <button class="example-btn" onclick="loadExample('ordenar array')">Ordenar Array</button>
+                        <button class="example-btn" onclick="loadExample('fibonacci')">Fibonacci</button>
+                        <button class="example-btn" onclick="loadExample('conectar banco')">BD Conexão</button>
+                        <button class="example-btn" onclick="loadExample('autenticação')">Autenticação</button>
+                        <button class="example-btn" onclick="loadExample('api rest')">API REST</button>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="generateBtn" class="btn-primary"><i class="fas fa-sparkles"></i> Gerar Código</button>
+                    <button id="clearBtn" class="btn-secondary"><i class="fas fa-trash"></i> Limpar</button>
+                </div>
+            </section>
+
+            <!-- Seção de Output -->
+            <section class="output-section">
+                <div class="output-header">
+                    <h2><i class="fas fa-code"></i> Código Gerado</h2>
+                    <div class="output-actions">
+                        <span id="statusPill" class="status-pill status-success">🟢 Pronto</span>
+                        <button id="favBtn" class="btn-action" title="Adicionar aos favoritos"><i class="fas fa-heart"></i></button>
+                        <button id="copyBtn" class="btn-action" title="Copiar código"><i class="fas fa-copy"></i></button>
+                        <button id="shareBtn" class="btn-action" title="Compartilhar"><i class="fas fa-share"></i></button>
+                        <button id="downloadBtn" class="btn-action" title="Download"><i class="fas fa-download"></i></button>
+                        <button id="exportZipBtn" class="btn-action" title="Exportar ZIP"><i class="fas fa-file-zip"></i></button>
+                    </div>
+                </div>
+
+                <div id="outputContainer" class="output-container">
+                    <p class="placeholder">Seu código gerado aparecerá aqui...</p>
+                </div>
+
+                <div id="loadingIndicator" class="loading-indicator hidden">
+                    <div class="spinner"></div>
+                    <p>Gerando código com IA...</p>
+                </div>
+
+                <div id="copyNotification" class="notification">✅ Código copiado!</div>
+            </section>
+        </div>
+
+        <!-- Seção de Histórico -->
+        <section class="history-section">
+            <h2><i class="fas fa-history"></i> Histórico (Últimos 20)</h2>
+            <div class="history-toolbar">
+                <input type="text" id="historySearch" class="search-input" placeholder="Buscar no histórico...">
+                <button id="clearHistoryBtn" class="btn-small"><i class="fas fa-trash"></i> Limpar</button>
+            </div>
+            <div id="historyContainer" class="history-container">
+                <p class="placeholder">Seu histórico aparecerá aqui...</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 CodeGen Pro - Gerador de Código Inteligente | Streaming em tempo real</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="extras.js"></script>
+    <script src="few-shot.js"></script>
+</body>
+</html>

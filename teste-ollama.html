@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste Ollama</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+    <h1>Teste de Conexão com Ollama</h1>
+    <button onclick="testar()">Testar Ollama</button>
+    <pre id="resultado"></pre>
+
+    <script>
+        async function testar() {
+            const resultado = document.getElementById('resultado');
+            resultado.textContent = 'Testando conexão com Ollama...\nO modelo pode levar até 60 segundos para carregar na primeira vez.';
+            
+            try {
+                // Criar um AbortController com timeout de 90 segundos
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 90000);
+                
+                const response = await fetch('http://localhost:11434/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'thirdeyeai/Qwen2.5-1.5B-Instruct-uncensored:latest',
+                        messages: [{
+                            role: 'user',
+                            content: 'Diga apenas: OK'
+                        }],
+                        stream: false,
+                        options: {
+                            num_ctx: 2048
+                        }
+                    }),
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    resultado.textContent = `ERRO HTTP: ${response.status}\n${await response.text()}`;
+                    return;
+                }
+                
+                const data = await response.json();
+                resultado.textContent = '✅ SUCESSO!\n\n' + JSON.stringify(data, null, 2);
+            } catch (erro) {
+                if (erro.name === 'AbortError') {
+                    resultado.textContent = '⏱️ TIMEOUT: O modelo levou muito tempo para carregar.\nTente novamente, pode ser mais rápido na próxima vez.';
+                } else {
+                    resultado.textContent = '❌ ERRO: ' + erro.message;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
